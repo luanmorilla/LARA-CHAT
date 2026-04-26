@@ -1,65 +1,267 @@
-import Image from "next/image";
 
-export default function Home() {
-  return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the page.tsx file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
-        </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
-      </main>
-    </div>
-  );
+"use client"
+
+import { useEffect, useRef, useState } from "react"
+
+export default function Home(){
+
+const linkVip="https://linkpriv.com/cf32d1cd-dab5-425c-83be-6b6f7c99dd3b"
+
+const abertura=[
+"Oi 😊 vi que você veio pelo meu privado.",
+"Tenho um acesso exclusivo que não deixo aberto sempre.",
+"Me diz uma coisa... você quer ver uma amostra primeiro ou já quer acesso direto?"
+]
+
+const [msgs,setMsgs]=useState<any[]>([])
+const [step,setStep]=useState(0)
+const [typing,setTyping]=useState(false)
+const [choices,setChoices]=useState(false)
+const [offer,setOffer]=useState(false)
+const [objection,setObjection]=useState(false)
+
+const bottomRef=useRef<any>(null)
+
+function scrollBottom(){
+ setTimeout(()=>{
+ bottomRef.current?.scrollIntoView({behavior:'smooth'})
+ },300)
+}
+
+useEffect(()=>{
+scrollBottom()
+},[msgs,typing])
+
+useEffect(()=>{
+if(step<abertura.length){
+setTyping(true)
+
+setTimeout(()=>{
+setTyping(false)
+
+setMsgs(prev=>[
+...prev,
+{from:'lara',text:abertura[step]}
+])
+
+if(step===2){
+setChoices(true)
+}
+
+setStep(step+1)
+
+},1800+Math.random()*2500)
+}
+},[step])
+
+function responder(opcao:string){
+
+setMsgs(prev=>[
+...prev,
+{from:'user',text:opcao}
+])
+
+setChoices(false)
+
+const roteiro=[
+"Perfeito. Vou te explicar rapidinho.",
+"O pack inclui conteúdos privados e acesso liberado automático.",
+"Quem entra hoje pega o valor promocional antes de subir.",
+"Vou te mostrar uma amostra rápida 👇"
+]
+
+let delay=1500
+
+roteiro.forEach((msg)=>{
+setTimeout(()=>{
+
+setTyping(true)
+
+setTimeout(()=>{
+setTyping(false)
+
+setMsgs(prev=>[
+...prev,
+{from:'lara',text:msg}
+])
+
+},1800)
+
+},delay)
+
+delay+=3200
+
+})
+
+setTimeout(()=>{
+setMsgs(prev=>[
+...prev,
+{from:'lara',video:'/teaser.mp4'}
+])
+},15000)
+
+setTimeout(()=>{
+setTyping(true)
+
+setTimeout(()=>{
+setTyping(false)
+
+setMsgs(prev=>[
+...prev,
+{from:'lara',text:'Se você gostou da amostra, o pack completo está liberado por apenas 19,90 hoje.'},
+{from:'lara',text:'É menos que muita coisa do dia a dia e o acesso libera na hora.'},
+{from:'lara',text:'Coloca seu email, copia o código e paga que o sistema entrega automático.'}
+])
+
+setOffer(true)
+setObjection(true)
+
+},2800)
+
+},19000)
+
+}
+
+function tratarObjecao(){
+setObjection(false)
+
+setMsgs(prev=>[
+...prev,
+{from:'user',text:'Tenho dúvida antes de entrar'}
+])
+
+setTimeout(()=>{
+setTyping(true)
+
+setTimeout(()=>{
+setTyping(false)
+
+setMsgs(prev=>[
+...prev,
+{from:'lara',text:'Fica tranquilo 😊 o acesso é automático após o pagamento.'},
+{from:'lara',text:'Você recebe imediatamente e entra no mesmo instante.'},
+{from:'lara',text:'Se você chegou até aqui, vale aproveitar o valor promocional.'}
+])
+
+setOffer(true)
+
+},2800)
+
+},1200)
+}
+
+return(
+<div className='min-h-screen bg-[#efeae2] flex justify-center items-center'>
+
+<div className='w-full max-w-md h-screen bg-[#efeae2] flex flex-col shadow-2xl'>
+
+<div className='bg-green-600 text-white p-4 flex items-center gap-3 shadow'>
+<img
+src='/lara.jpg'
+className='w-12 h-12 rounded-full border-2 border-white object-cover'
+/>
+
+<div>
+<div className='font-bold text-lg'>
+Lara Fernandes
+</div>
+<div className='text-sm'>
+online agora 🟢
+</div>
+</div>
+</div>
+
+<div className='flex-1 overflow-auto p-4 space-y-4'>
+
+{msgs.map((m:any,i:number)=>(
+<div
+key={i}
+className={
+m.from==='lara'
+?'bg-white p-3 rounded-2xl shadow-md max-w-xs text-gray-900 font-medium'
+:'bg-green-100 p-3 rounded-2xl ml-auto max-w-xs text-gray-900 font-medium'
+}
+>
+
+{m.video ? (
+<video
+controls
+autoPlay
+muted
+playsInline
+className='rounded-2xl max-w-full'
+>
+<source src={m.video} type='video/mp4'/>
+</video>
+):(
+<>{m.text}</>
+)}
+
+</div>
+))}
+
+{typing &&(
+<div className='bg-white p-3 rounded-2xl shadow-md max-w-xs animate-pulse'>
+Lara está digitando...
+</div>
+)}
+
+<div ref={bottomRef}></div>
+
+</div>
+
+{choices &&(
+<div className='p-4 bg-white space-y-3'>
+
+<button
+onClick={()=>responder('Quero ver amostra 👀')}
+className='w-full bg-pink-600 text-white p-4 rounded-2xl font-bold shadow-lg'
+>
+Ver amostra primeiro 👀
+</button>
+
+<button
+onClick={()=>responder('Quero acesso direto ⚡')}
+className='w-full bg-indigo-600 text-white p-4 rounded-2xl font-bold shadow-lg'
+>
+Quero acesso direto ⚡
+</button>
+
+</div>
+)}
+
+{offer &&(
+<div className='p-4 bg-white space-y-3'>
+
+<a
+href={linkVip}
+target='_blank'
+className='block text-center bg-red-600 text-white p-4 rounded-2xl font-bold shadow-lg hover:scale-105 duration-300'
+>
+LIBERAR ACESSO AGORA 🔓
+</a>
+
+<a
+href={linkVip}
+target='_blank'
+className='block text-center bg-pink-600 text-white p-4 rounded-2xl font-bold shadow-lg hover:scale-105 duration-300'
+>
+ENTRAR COM VALOR PROMOCIONAL 💳
+</a>
+
+{objection &&(
+<button
+onClick={tratarObjecao}
+className='w-full border-2 border-gray-300 p-4 rounded-2xl font-semibold'
+>
+Tenho uma dúvida antes
+</button>
+)}
+
+</div>
+)}
+
+</div>
+</div>
+)
 }
